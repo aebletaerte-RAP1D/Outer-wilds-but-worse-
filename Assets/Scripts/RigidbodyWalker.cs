@@ -27,6 +27,9 @@ public class SC_RigidbodyWalker : MonoBehaviour
     private Rigidbody r;
     private SC_PlayerFlight playerFlight;
 
+    public float groundCheckDistance = 1.2f;
+    public LayerMask groundLayers = ~0;
+
     private float cameraPitch = 0f;
 
     void Awake()
@@ -80,6 +83,7 @@ public class SC_RigidbodyWalker : MonoBehaviour
 
     void FixedUpdate()
     {
+        CheckGround();
         if (Keyboard.current == null)
             return;
 
@@ -162,7 +166,7 @@ public class SC_RigidbodyWalker : MonoBehaviour
                 );
             }
         }
-
+        Debug.Log("Grounded: " + grounded);
         jumpRequested = false;
         grounded = false;
     }
@@ -216,8 +220,27 @@ public class SC_RigidbodyWalker : MonoBehaviour
         );
     }
 
-    void OnCollisionStay()
+void CheckGround()
+{
+    grounded = false;
+
+    if (playerCamera == null)
+        return;
+
+    Vector3 gravityUp = transform.up;
+
+    // Check towards the planet surface
+    Vector3 checkDirection = -gravityUp;
+
+    if (Physics.Raycast(
+        transform.position,
+        checkDirection,
+        out RaycastHit hit,
+        groundCheckDistance,
+        groundLayers))
     {
         grounded = true;
     }
+    Debug.Log("Grounded: " + grounded);
+}
 }
